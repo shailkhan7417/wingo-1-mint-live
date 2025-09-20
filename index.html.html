@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WINGO v6 PREDICTION TOOL</title>
+<link rel="icon" type="image/png" href="dmwin.png">
+<style>
+body { font-family: Arial, sans-serif; background:#000; color:#fff; text-align:center; overflow-x:hidden; }
+.slot-machine { display:flex; gap:10px; justify-content:center; margin-top:20px; }
+.slot { width:100px; height:80px; border:2px solid #fff; display:flex; align-items:center; justify-content:center; font-size:18px; background:rgba(0,0,0,0.5); }
+.circle-button { 
+    margin-top:20px; 
+    padding:15px 25px; 
+    font-size:18px; 
+    cursor:pointer; 
+    border:none; 
+    border-radius:50%; 
+    background-color:green; 
+    color:white; 
+    font-weight:bold;
+    transition: transform 0.2s;
+}
+.circle-button:hover { transform: scale(1.1); }
+#spinDuration { 
+    width:100px; 
+    padding:5px; 
+    margin-top:15px; 
+    font-size:16px; 
+    text-align:center; 
+}
+.history { margin-top:20px; }
+table { border-collapse: collapse; width: 80%; margin:auto; color:#fff; }
+th, td { border:1px solid #fff; padding:5px; text-align:center; }
+
+/* Footer style */
+footer {
+    margin-top:40px;
+    background:#111;
+    color:#0f0;
+    padding:15px 0;
+    font-size:14px;
+}
+footer a { color:#0f0; text-decoration:none; margin:0 10px; }
+footer a:hover { text-decoration:underline; }
+
+/* Matrix hacking style background */
+#matrix {
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    z-index:-1;
+    color:#0f0;
+    font-family: monospace;
+    overflow:hidden;
+}
+.matrix-column {
+    position:absolute;
+    top:0;
+    font-size:16px;
+}
+</style>
+</head>
+<body>
+
+<div id="matrix"></div>
+
+<h1>WINGO v6 PREDICTION TOOL</h1>
+<marquee behavior="" direction="">"रजिस्टर पर क्लिक करें और नया अकाउंट बनाएं अन्यथा हैक काम नहीं करेगा Register Now and Rs.200 Deposit Now "</marquee>
+
+<div class="slot-machine">
+    <div class="slot"><div class="symbol" id="symbol1"></div></div>
+    <div class="slot"><div class="symbol" id="symbol2"></div></div>
+    <div class="slot"><div class="symbol" id="symbol3"></div></div>
+</div>
+
+<button class="circle-button" onclick="spin()">SPIN</button>
+<br>
+<input type="number" id="spinDuration" min="1" max="9999" placeholder="Enter 4-digit">
+
+<div class="result-buttons">
+    <button onclick="clearHistory()">RESET PREDICTION</button>
+</div>
+
+<div class="history">
+    <h3>History</h3>
+    <ul id="historyList"></ul>
+</div>
+
+<footer>
+    <a href="https://www.diuwin9.com/#/register?invitationCode=511173875275" target="_blank">REGISTER Now</a> |
+    <a href="https://t.me/reaxlprediction" target="_blank">TELEGRAM</a>
+    <p>© 2025 All rights reserved | <a href="https://www.dmwinapp.in/" target="_blank">DIUWIN™</a></p>
+    <h5>This Hack Will Only Work In This App So Click On "REGISTER" And Make Your Account</h5>
+</footer>
+
+<script>
+let symbols = [];
+let spinning = false;
+let history = [];
+let demoCount = 0;
+const maxDemo = 3;
+let depositVerified = false;
+
+// Matrix background
+const matrixBackground = document.getElementById('matrix');
+const columns = Math.floor(window.innerWidth / 16);
+for (let i = 0; i < columns; i++) {
+    const column = document.createElement('div');
+    column.className = 'matrix-column';
+    column.style.left = `${i * 16}px`;
+    column.style.animationDuration = `${Math.random() * 5 + 5}s`;
+    setInterval(() => {
+        column.textContent = String.fromCharCode(33 + Math.floor(Math.random() * 94));
+    }, 100);
+    matrixBackground.appendChild(column);
+}
+
+// Fetch symbols from API
+async function fetchSymbols() {
+    try {
+        const response = await fetch('https://draw.ar-lottery01.com/WinGo/WinGo_1M.json?ts=' + Date.now());
+        const data = await response.json();
+        if(data && data.data && data.data.list){
+            symbols = data.data.list.slice(0,20).map(item => {
+                let size = parseInt(item.number) > 3 ? 'BIG' : 'SMALL';
+                let color = item.color.toUpperCase();
+                return size + ' ' + color;
+            });
+        }
+        if(symbols.length===0) symbols = ['BIG RED','SMALL GREEN','BIG GREEN','SMALL RED'];
+    } catch(e){
+        console.error("Error fetching symbols:", e);
+        symbols = ['BIG RED','SMALL GREEN','BIG GREEN','SMALL RED'];
+    }
+}
+
+// Mock backend deposit verification
+async function checkDeposit(userId){
+    try {
+        const response = await fetch(`https://your-backend.com/api/check-deposit?userId=${userId}`);
+        const data = await response.json();
+        if(data && data.depositDone === true){
+            depositVerified = true;
+            return true;
+        } else {
+            depositVerified = false;
+            return false;
+        }
+    } catch(err){
+        console.error("Deposit verification error:", err);
+        depositVerified = false;
+        return false;
+    }
+}
+
+// Spin function with demo + deposit logic
+async function spin(){
+    if(spinning) return;
+
+    const userId = "12345"; // Replace with actual logged-in user ID
+    if(demoCount >= maxDemo && !depositVerified){
+        const verified = await checkDeposit(userId);
+        if(!verified){
+            alert("Please REGISTER and DEPOSIT to unlock more predictions!");
+            return;
+        }
+    }
+
+    const periodInput = document.getElementById('spinDuration');
+    let userInput = parseInt(periodInput.value);
+    if(isNaN(userInput) || userInput <=0 || userInput>9999){
+        alert('Please enter a valid number between 1 and 9999.');
+        return;
+    }
+
+    await fetchSymbols();
+
+    spinning = true;
+    const slots = document.querySelectorAll('.symbol');
+    let counter = 0;
+    const spinInterval = setInterval(()=>{
+        slots.forEach(slot=>{
+            const randomIndex = Math.floor(Math.random() * symbols.length);
+            slot.innerText = symbols[randomIndex];
+        });
+        counter++;
+        if(counter===10){
+            clearInterval(spinInterval);
+            spinning=false;
+            document.getElementById('symbol1').innerText='';
+            document.getElementById('symbol3').innerText='';
+            const incrementedPeriod = userInput + 1 <= 9999 ? userInput + 1 : 9999;
+            periodInput.value = incrementedPeriod;
+            addPredictionToHistory(incrementedPeriod);
+            demoCount++;
+        }
+    },400);
+}
+
+function addPredictionToHistory(period){
+    const prediction = document.getElementById('symbol2').innerText;
+    const resultText = "Period: " + period + " | Prediction: " + prediction;
+    history.push(resultText);
+    updateHistory();
+}
+
+function updateHistory(){
+    const historyList = document.getElementById('historyList');
+    historyList.innerHTML='';
+    history.forEach(r=>{
+        const li=document.createElement('li');
+        li.textContent=r;
+        historyList.appendChild(li);
+    });
+}
+
+function clearHistory(){
+    history=[];
+    updateHistory();
+}
+</script>
+
+</body>
+</html>
